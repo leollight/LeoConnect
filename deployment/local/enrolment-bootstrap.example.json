@@ -1,0 +1,7 @@
+{
+  "packageId": "00000000-0000-0000-0000-000000000000",
+  "backendBaseUrl": "https://remotedesktop.example.com",
+  "enrolmentToken": "REPLACE_WITH_SINGLE_USE_ENROLMENT_TOKEN_FROM_CONTROLLER_INVITATIONS",
+  "intendedDeviceName": "WINDOWS-HOST-PC",
+  "expiresAt": "2026-12-31T23:59:59Z"
+}

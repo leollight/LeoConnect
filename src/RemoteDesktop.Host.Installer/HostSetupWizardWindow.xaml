@@ -1,0 +1,146 @@
+<Window x:Class="RemoteDesktop.Host.Installer.HostSetupWizardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Leo Connect Host Setup"
+        Width="620"
+        Height="600"
+        MinWidth="540"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Background="#F4F6FA">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border x:Name="HeroBannerBorder" Grid.Row="0" Background="#0B1B3B" CornerRadius="10" Padding="18,14" Margin="0,0,0,14">
+            <DockPanel>
+                <Image x:Name="HeroBrandIconImage" Width="38" Height="38" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="Collapsed" DockPanel.Dock="Left"/>
+                <StackPanel x:Name="HeroTextStack">
+                    <TextBlock x:Name="WizardHeadlineText" Text="Leo Connect Host Setup" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="WizardSubtitleText" Text="Verifying your invitation automatically — no account login or server settings needed." FontSize="12" Foreground="#CBD5E1" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="MainCardBorder" Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="18">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Status / Compatibility Banner -->
+                    <Border x:Name="StatusBannerBorder" Background="#EFF6FF" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                        <TextBlock x:Name="StatusBannerText" FontSize="12" Foreground="#1E3A8A" TextWrapping="Wrap"
+                                   Text="Checking your Windows PC and invitation..."/>
+                    </Border>
+
+                    <!-- Stage 1: Explicit Plain-English Consent -->
+                    <StackPanel x:Name="ConsentPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="InvitedByText" FontSize="13.5" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,8" TextWrapping="Wrap"/>
+
+                        <StackPanel x:Name="ConsentBoxesContainer">
+                            <Border x:Name="PermissionsBoxBorder" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock x:Name="ConsentSectionTitleText" Text="Permissions requested for this invitation" FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ConsentDescriptionText" Visibility="Collapsed" FontSize="12.5" FontWeight="Medium" Foreground="#0F172A" Margin="0,4,0,6" TextWrapping="Wrap" LineHeight="19"/>
+                                    <TextBlock x:Name="CapabilitiesSummaryText" FontSize="12" Foreground="#334155" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="19"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="WhatInstalledBoxBorder" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock x:Name="WhatInstalledTitleText" Text="What will be installed" FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="WhatInstalledText" FontSize="12" Foreground="#334155" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="18"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="ControlBoxBorder" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="ControlTitleText" Text="How to stay in control &amp; uninstall" FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ControlAndUninstallText" FontSize="12" Foreground="#334155" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="18"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="SupportContactCard" Visibility="Collapsed" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="SupportTitleText" Text="Support &amp; Publisher Details" FontSize="12.5" FontWeight="SemiBold" Foreground="#1E3A8A" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="SupportContactText" FontSize="12" Foreground="#1E40AF" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="18"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel x:Name="ConsentCustomBoxesPanel"/>
+
+                        <Border x:Name="QuietModeAndPowerBoxBorder" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Background behaviour &amp; laptop sleep" FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                <CheckBox x:Name="QuietBackgroundModeCheckBox"
+                                          IsChecked="True"
+                                          Margin="0,6,0,6"
+                                          FontSize="12"
+                                          Foreground="#0F172A">
+                                    <TextBlock Text="Quiet Background Mode: run quietly in the background without an open window, taskbar icon, or unnecessary tray icon. During an active remote session, a small Stop &amp; Revoke control remains available, and LeoConnect stays listed in Windows Installed Apps for easy uninstall." TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <TextBlock x:Name="PowerPolicySummaryText" FontSize="11.5" Foreground="#475569" TextWrapping="Wrap" LineHeight="17"
+                                           Text="Note: Closing a laptop lid while Windows is set to Sleep pauses Wi-Fi and disconnects remote sessions until Windows wakes and unlocks. LeoConnect never changes your Windows power plan automatically."/>
+                            </StackPanel>
+                        </Border>
+
+                        <CheckBox x:Name="ConsentAgreeCheckBox"
+                                  IsChecked="False"
+                                  Checked="ConsentAgreeCheckBox_Changed"
+                                  Unchecked="ConsentAgreeCheckBox_Changed"
+                                  FontWeight="SemiBold"
+                                  FontSize="12.5"
+                                  Foreground="#0F172A">
+                            <TextBlock x:Name="ConsentAgreeText" Text="I understand and agree to install RemoteDesktop Host with these permissions." TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </StackPanel>
+
+                    <!-- Stage 2: Missing / Invalid Handoff Instructions & Recovery Options -->
+                    <StackPanel x:Name="MissingHandoffPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="MissingHandoffMessageText" FontSize="13" Foreground="#334155" TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,14"/>
+                        <WrapPanel x:Name="HandoffRecoveryActionsPanel">
+                            <Button x:Name="PasteInvitationLinkButton" Content="Paste Invitation Link..." Padding="14,7" Margin="0,0,8,6" Background="#0067C0" Foreground="White" BorderBrush="#005A9E" FontWeight="SemiBold" Click="PasteInvitationLinkButton_Click"/>
+                            <Button x:Name="ChooseHandoffFileButton" Content="Select Invitation File (.rdinvite)..." Padding="14,7" Margin="0,0,0,6" Click="ChooseHandoffFileButton_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Stage 3: Live Installation Progress & Post-Install Completion -->
+                    <StackPanel x:Name="InstallProgressPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                        <TextBlock x:Name="ProgressHeadlineText" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" Text="Installing Leo Connect Host..." TextWrapping="Wrap"/>
+                        <Border x:Name="PostInstallSummaryCard" Visibility="Collapsed" Background="#ECFDF5" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,8,0,4">
+                            <StackPanel>
+                                <TextBlock x:Name="PostInstallMessageText" FontSize="12.5" FontWeight="SemiBold" Foreground="#166534" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="PostInstallNextStepsText" FontSize="12" Foreground="#15803D" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="18"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel x:Name="DoneCustomBoxesPanel"/>
+                        <ProgressBar x:Name="InstallProgressBar" Height="8" IsIndeterminate="True" Margin="0,10,0,10" BorderThickness="0"/>
+                        <TextBox x:Name="InstallLogBox"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 FontFamily="Consolas"
+                                 FontSize="11"
+                                 Height="210"
+                                 VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="WizardErrorText" Visibility="Collapsed" Foreground="#DC2626" FontSize="12" FontWeight="SemiBold" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <TextBlock x:Name="VersionText" DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="11" Foreground="#64748B"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="DeclineOrCancelButton" Content="Decline &amp; Exit" Padding="14,7" Margin="0,0,8,0" Click="DeclineOrCancelButton_Click"/>
+                <Button x:Name="InstallHostButton" Content="Install Leo Connect Host" Padding="18,7" Background="#1D63ED" Foreground="White" BorderBrush="#1652CC" FontWeight="SemiBold" IsEnabled="False" Click="InstallHostButton_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

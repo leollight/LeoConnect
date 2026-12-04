@@ -1,0 +1,162 @@
+<Window x:Class="RemoteDesktop.Controller.Dialogs.FirstRunWizardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to Leo Connect — First-Time Setup"
+        Icon="pack://application:,,,/LeoConnect.Controller;component/Assets/leo-connect.ico"
+        Width="660"
+        Height="530"
+        MinWidth="580"
+        MinHeight="470"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource AppBackgroundBrush}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Styles/AdminTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Step Header & Progress -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <DockPanel>
+                <TextBlock x:Name="StepCounterText" DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Text="Step 1 of 6"/>
+                <TextBlock x:Name="WizardTitleText" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="Welcome to Leo Connect"/>
+            </DockPanel>
+            <ProgressBar x:Name="WizardProgressBar" Height="5" Minimum="1" Maximum="6" Value="1" Margin="0,8,0,0" BorderThickness="0"/>
+        </StackPanel>
+
+        <!-- Step Content Cards -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="20">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <!-- Step 0: Welcome & Server Connection -->
+                    <StackPanel x:Name="Step0WelcomePanel" Visibility="Visible">
+                        <TextBlock Text="Connect and help anyone on Windows safely in just a few clicks." FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                        <TextBlock Text="To begin, enter the web address of your RemoteDesktop server. If someone gave you a server link, paste it below." FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,12" TextWrapping="Wrap"/>
+
+                        <Border Background="{DynamicResource InfoBgBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                            <TextBlock Foreground="{DynamicResource InfoTextBrush}" FontSize="12" TextWrapping="Wrap"
+                                       Text="Important: RemoteDesktop connects only to the RemoteDesktop server address you enter (for example https://rdp.your-domain.example). Always use HTTPS for internet connections."/>
+                        </Border>
+
+                        <TextBlock Text="RemoteDesktop Server Address (e.g. https://rdp.your-domain.example)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBox x:Name="WizardServerUrlBox" Margin="0,6,0,8" Height="34" FontSize="13"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
+                            <Button x:Name="CheckServerButton" Content="Check Server Connection" Style="{StaticResource SecondaryButtonStyle}" Click="CheckServerButton_Click"/>
+                            <TextBlock x:Name="ServerCheckStatusText" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Step 1: Account Creation or Sign In -->
+                    <StackPanel x:Name="Step1AccountPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="AccountIntroText" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="Sign in or create your account" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="AccountSubText" FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,12" TextWrapping="Wrap"/>
+
+                        <WrapPanel Margin="0,0,0,12">
+                            <RadioButton x:Name="ModeSignInRadio" Content="Sign in to existing account" IsChecked="True" Margin="0,0,16,6" Checked="AccountModeRadio_Changed"/>
+                            <RadioButton x:Name="ModeActivateControllerRadio" Content="Activate Controller with Activation Key" Margin="0,0,16,6" Checked="AccountModeRadio_Changed"/>
+                            <RadioButton x:Name="ModeCreateAccountRadio" Content="Initial Administrator provisioning (first setup only)" Visibility="Collapsed" Margin="0,0,0,6" Checked="AccountModeRadio_Changed"/>
+                        </WrapPanel>
+
+                        <StackPanel x:Name="ActivationKeyPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <TextBlock Text="Controller Activation Key (issued by Administrator)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBox x:Name="WizardActivationKeyBox" Margin="0,4,0,8" Height="32" FontFamily="Consolas"/>
+                            <TextBlock Text="Username" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBox x:Name="WizardUsernameBox" Margin="0,4,0,0" Height="32"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="CreateDisplayNamePanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <TextBlock Text="Your Name" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBox x:Name="WizardDisplayNameBox" Margin="0,4,0,0" Height="32"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Email Address" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBox x:Name="WizardEmailBox" Margin="0,4,0,8" Height="32"/>
+
+                        <TextBlock Text="Password" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <PasswordBox x:Name="WizardPasswordBox" Margin="0,4,0,10" Height="32"/>
+
+                        <WrapPanel Margin="0,0,0,8">
+                            <Button x:Name="WizardAuthenticateButton" Content="Continue with Account" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,4" Click="WizardAuthenticateButton_Click"/>
+                            <Button x:Name="WizardForgotPasswordButton" Content="Forgot password?" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" Click="WizardForgotPasswordButton_Click"/>
+                            <Button x:Name="WizardResendVerificationButton" Content="Resend Verification Email" Style="{StaticResource SecondaryButtonStyle}" Visibility="Collapsed" Margin="0,0,0,4" Click="WizardResendVerificationButton_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="WizardAuthStatusText" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <!-- Step 2: Name This Computer -->
+                    <StackPanel x:Name="Step2NamePanel" Visibility="Collapsed">
+                        <TextBlock Text="Give this computer a friendly name" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="You'll see this name whenever you check trusted computers or approve remote connections." FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,14" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="Computer Name" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBox x:Name="WizardComputerNameBox" Margin="0,6,0,8" Height="34" FontSize="13"/>
+                        <TextBlock Text="Tip: Names like 'Home Desktop' or 'Work Laptop' make it easy to pick the right PC later." FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"/>
+                    </StackPanel>
+
+                    <!-- Step 3: Choose Role -->
+                    <StackPanel x:Name="Step3RolePanel" Visibility="Collapsed">
+                        <TextBlock Text="How do you want to use RemoteDesktop?" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="You can do both anytime — this simply tailors your home screen." FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,14" TextWrapping="Wrap"/>
+
+                        <Border Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,10">
+                            <RadioButton x:Name="RoleControlOthersRadio" IsChecked="True" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}">
+                                <StackPanel Margin="6,0,0,0">
+                                    <TextBlock Text="Control other computers from this PC" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Connect to your remote computers, manage devices, and invite others." FontSize="12" FontWeight="Normal" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </Border>
+
+                        <Border Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <RadioButton x:Name="RoleBeControlledRadio" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}">
+                                <StackPanel Margin="6,0,0,0">
+                                    <TextBlock Text="Set up a computer to be controlled remotely" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Get ready to invite another computer and manage incoming approvals easily." FontSize="12" FontWeight="Normal" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Step 4: Permissions & Privacy Review -->
+                    <StackPanel x:Name="Step4PermissionsPanel" Visibility="Collapsed">
+                        <TextBlock Text="Your Privacy &amp; Control Guarantees" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="WizardPermissionsDetailText" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,10,0,14" TextWrapping="Wrap" LineHeight="20"/>
+                        <CheckBox x:Name="WizardPermissionsAgreeCheck" IsChecked="True" Content="I understand how permissions and emergency Stop &amp; Revoke work." FontWeight="SemiBold"/>
+                    </StackPanel>
+
+                    <!-- Step 5: Success -->
+                    <StackPanel x:Name="Step5FinishPanel" Visibility="Collapsed">
+                        <TextBlock Text="Everything is ready!" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                        <TextBlock Text="Here is a quick summary of your setup:" FontSize="13" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,12"/>
+                        <Border Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <TextBlock x:Name="WizardSummaryText" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" LineHeight="20"/>
+                        </Border>
+                        <TextBlock Text="Next, click Finish to open My Computers. From there you can click Invite Someone to add a Windows Host or click Connect on any online computer." FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Error Strip -->
+        <TextBlock x:Name="WizardErrorText" Grid.Row="2" Visibility="Collapsed" Foreground="{DynamicResource DangerBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,10,0,0" TextWrapping="Wrap"/>
+
+        <!-- Bottom Navigation Buttons -->
+        <DockPanel Grid.Row="3" Margin="0,14,0,0">
+            <Button x:Name="SkipWizardButton" DockPanel.Dock="Left" Content="Skip for now" Style="{StaticResource SecondaryButtonStyle}" Click="SkipWizardButton_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="WizardBackButton" Content="Back" Style="{StaticResource SecondaryButtonStyle}" Width="90" Margin="0,0,8,0" IsEnabled="False" Click="WizardBackButton_Click"/>
+                <Button x:Name="WizardNextButton" Content="Next" Style="{StaticResource PrimaryButtonStyle}" Width="120" Click="WizardNextButton_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

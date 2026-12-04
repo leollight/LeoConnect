@@ -1,0 +1,231 @@
+# Stage 2G.1.5 Isolated Test — Hardened HTTPS/WSS Reverse Proxy for {{PUBLIC_IP}} -> 127.0.0.1:{{BACKEND_PORT}}
+# Target platform: Ubuntu 24.04 Nginx 1.24.x (included inside http {} via /etc/nginx/sites-enabled/).
+# NOTE: Statically reviewed only; not yet live-tested on a running Nginx instance.
+#
+# Coexistence & security properties:
+#   - Scoped strictly to server_name {{PUBLIC_IP}}; does NOT use default_server and does NOT disable Nginx's default site.
+#   - Query-string handling:
+#       * Upstream forwarding uses `proxy_pass http://127.0.0.1:{{BACKEND_PORT}};` (no trailing slash), which preserves
+#         the original path AND query string needed by SignalR (?id=...&access_token=...) and admin filters.
+#       * Access logging uses `$uri` (normalized path WITHOUT query string) rather than `$request`/`$request_uri` so
+#         query parameters (such as SignalR access_token JWTs) are never written to Nginx access logs.
+#       * Access logging is disabled completely on /hubs/signalling (all subpaths incl. /negotiate) and /invite/
+#         (whose URL path carries the raw single-use invitation token).
+#   - Unbuffered streaming enabled for SignalR and all three ZIP download endpoints verified in Backend controllers:
+#       /api/invitations/download, /api/downloads/controller/package, /api/devices/enrolment-packages/bundle
+#   - X-Forwarded-For set to $remote_addr (prevents external client IP spoofing when Nginx is the direct edge).
+#   - Backend remains strictly loopback-only on 127.0.0.1:{{BACKEND_PORT}}.
+
+map $http_upgrade $rd_stage2g15_connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+log_format remotedesktop_stage2g15_safe '$remote_addr - [$time_local] '
+    '"$request_method $uri $server_protocol" $status $body_bytes_sent '
+    'rt=$request_time uct="$upstream_connect_time" urt="$upstream_response_time"';
+
+server {
+    listen 80;
+    server_name {{PUBLIC_IP}};
+    server_tokens off;
+
+    access_log /var/log/nginx/remotedesktop-stage2g15-test-http.log remotedesktop_stage2g15_safe;
+    error_log  /var/log/nginx/remotedesktop-stage2g15-test-error.log warn;
+
+    # Keep HTTP-01 ACME challenge path open for automated ~3-day shortlived IP cert renewals.
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme-challenge-stage2g15;
+        default_type "text/plain";
+        try_files $uri =404;
+    }
+
+    # Never log single-use invitation tokens or signalling paths if accidentally requested over plain HTTP.
+    location ^~ /invite/ {
+        access_log off;
+        return 301 https://{{PUBLIC_IP}}$request_uri;
+    }
+
+    location ^~ /hubs/signalling {
+        access_log off;
+        return 301 https://{{PUBLIC_IP}}$request_uri;
+    }
+
+    location / {
+        return 301 https://{{PUBLIC_IP}}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name {{PUBLIC_IP}};
+    server_tokens off;
+
+    ssl_certificate     /etc/letsencrypt/live/{{CERT_NAME}}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{CERT_NAME}}/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:RD_STAGE2G15_SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Short test-scoped HSTS max-age (note: per RFC 6797 §8.1.1 browsers ignore HSTS on raw IPv4 hosts).
+    add_header Strict-Transport-Security "max-age=86400" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    client_max_body_size 16m;
+
+    access_log /var/log/nginx/remotedesktop-stage2g15-test-access.log remotedesktop_stage2g15_safe;
+    error_log  /var/log/nginx/remotedesktop-stage2g15-test-error.log warn;
+
+    # Reject dotfile probes (except ACME challenge path if ever queried over HTTPS).
+    location ~ /\.(?!well-known/acme-challenge/) {
+        return 404;
+    }
+
+    # SignalR hub & /hubs/signalling/negotiate — disable access logging (JWT passed via ?access_token= for WebSockets).
+    location ^~ /hubs/signalling {
+        access_log off;
+
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $rd_stage2g15_connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # Host invitation landing pages contain single-use raw invitation tokens in the URL path — never log them.
+    location ^~ /invite/ {
+        access_log off;
+
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+
+    # Email verification and password reset pages handle single-use account tokens — disable access logging.
+    location = /verify-email {
+        access_log off;
+
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    location = /reset-password {
+        access_log off;
+
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    # Authenticated Controller-side custom Host build ZIP download — stream unbuffered.
+    location ~ ^/api/host-profiles/[0-9a-fA-F-]+/builds/[0-9a-fA-F-]+/download$ {
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_buffering off;
+        proxy_max_temp_file_size 0;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Authenticated Controller-side ready-to-send Host ZIP download — stream unbuffered.
+    location ~ ^/api/invitations/[0-9a-fA-F-]+/package-zip$ {
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_buffering off;
+        proxy_max_temp_file_size 0;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Self-contained Windows Host & Controller ZIP package downloads (~90-140 MB) — stream unbuffered.
+    location = /api/invitations/download {
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_buffering off;
+        proxy_max_temp_file_size 0;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    location = /api/downloads/controller/package {
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_buffering off;
+        proxy_max_temp_file_size 0;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    location = /api/devices/enrolment-packages/bundle {
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_buffering off;
+        proxy_max_temp_file_size 0;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Standard REST API & public pages (/api/health, /download/controller, auth, sessions, admin-authenticated diagnostics)
+    # Note: All sensitive admin/network diagnostic routes enforce [Authorize(Policy = "AdminOnly")] in ASP.NET Core.
+    location / {
+        proxy_pass http://127.0.0.1:{{BACKEND_PORT}};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $rd_stage2g15_connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+}

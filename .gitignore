@@ -1,0 +1,30 @@
+# Build outputs
+**/bin/
+**/obj/
+artifacts/
+*.user
+.vs/
+*.suo
+*.cache
+
+# Staged installers & release binaries (upload to GitHub Releases instead)
+src/RemoteDesktop.Backend/App_Data/
+*.exe
+*.zip
+*.msi
+
+# Web dependencies & build cache
+web/**/node_modules/
+web/**/dist/
+
+# Secrets, keys, logs, local DBs
+*.key
+*.pem
+*.pfx
+*.env
+*.log
+*.dump
+*.db
+*.sqlite
+appsettings.Local.json
+session-signing.key

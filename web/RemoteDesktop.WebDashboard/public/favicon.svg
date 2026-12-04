@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Leo Connect">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1B3B"/>
+      <stop offset="100%" stop-color="#173875"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1D63ED"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="3"/>
+  <!-- Geometric crest halo -->
+  <path d="M64 20 L98 34 V62 C98 84 82 100 64 108 C46 100 30 84 30 62 V34 Z"
+        fill="none" stroke="url(#accent)" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Bold L-bridge + connected nodes -->
+  <path d="M47 44 V78 H81" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47" cy="44" r="7" fill="#38BDF8"/>
+  <circle cx="81" cy="78" r="7" fill="#38BDF8"/>
+  <circle cx="81" cy="47" r="6" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M55 70 L76 52" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

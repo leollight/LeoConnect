@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="SIPSorcery" />
+    <PackageReference Include="SIPSorcery.VP8" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RemoteDesktop.Backend\RemoteDesktop.Backend.csproj">
+      <Aliases>BackendApp</Aliases>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\RemoteDesktop.Controller\RemoteDesktop.Controller.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Infrastructure\RemoteDesktop.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Contracts\RemoteDesktop.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Media\RemoteDesktop.Media.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Security\RemoteDesktop.Security.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Windows\RemoteDesktop.Windows.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Host.Service\RemoteDesktop.Host.Service.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Host.Agent\RemoteDesktop.Host.Agent.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Host.Installer\RemoteDesktop.Host.Installer.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesktop.Controller.Installer\RemoteDesktop.Controller.Installer.csproj" />
+  </ItemGroup>
+</Project>

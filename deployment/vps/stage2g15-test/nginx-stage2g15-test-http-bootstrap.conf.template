@@ -1,0 +1,23 @@
+# Stage 2G.1.5 Isolated Test — Temporary HTTP-01 Bootstrap Site (Port 80 ONLY)
+# Used ONLY during initial Snap Certbot shortlived IP-certificate issuance for {{PUBLIC_IP}}.
+#
+# Coexistence design:
+#   - Does NOT set 'default_server' and does NOT require disabling /etc/nginx/sites-enabled/default.
+#   - Matches ONLY requests explicitly targeting Host={{PUBLIC_IP}} on port 80.
+#   - Serves ONLY /.well-known/acme-challenge/ from /var/www/acme-challenge-stage2g15; never proxies app traffic over HTTP.
+
+server {
+    listen 80;
+    server_name {{PUBLIC_IP}};
+    server_tokens off;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme-challenge-stage2g15;
+        default_type "text/plain";
+        try_files $uri =404;
+    }
+
+    location / {
+        return 404;
+    }
+}

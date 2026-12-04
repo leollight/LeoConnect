@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light;
+
+  /* Leo Connect Brand Palette */
+  --lc-navy-950: #07122a;
+  --lc-navy-900: #0b1b3b;
+  --lc-navy-800: #132b5e;
+  --lc-navy-700: #1c3d7e;
+  --lc-blue-600: #1d63ed;
+  --lc-blue-700: #1652cc;
+  --lc-blue-500: #3b82f6;
+  --lc-sky-400: #38bdf8;
+  --lc-blue-50: #eff6ff;
+  --lc-blue-100: #dbeafe;
+
+  /* Neutral Surfaces */
+  --lc-bg: #f4f6fa;
+  --lc-surface: #ffffff;
+  --lc-surface-subtle: #f8fafc;
+  --lc-border: #e2e8f0;
+  --lc-border-strong: #cbd5e1;
+
+  /* Typography */
+  --lc-text: #0f172a;
+  --lc-text-secondary: #334155;
+  --lc-text-muted: #64748b;
+
+  /* Semantic Status Indicators */
+  --lc-success: #15803d;
+  --lc-success-bg: #f0fdf4;
+  --lc-success-border: #bbf7d0;
+  --lc-warning: #b45309;
+  --lc-warning-bg: #fffbeb;
+  --lc-warning-border: #fde68a;
+  --lc-danger: #dc2626;
+  --lc-danger-hover: #b91c1c;
+  --lc-danger-bg: #fef2f2;
+  --lc-danger-border: #fecaca;
+  --lc-info: #1d4ed8;
+  --lc-info-bg: #eff6ff;
+  --lc-info-border: #bfdbfe;
+
+  /* Radii & Shadows */
+  --lc-radius-sm: 6px;
+  --lc-radius-md: 10px;
+  --lc-radius-lg: 14px;
+  --lc-shadow-sm: 0 1px 2px rgba(11, 27, 59, 0.05);
+  --lc-shadow-md: 0 8px 24px rgba(11, 27, 59, 0.08);
+  --lc-shadow-lg: 0 20px 48px rgba(11, 27, 59, 0.14);
+
+  /* Layout */
+  --lc-sidebar-width: 260px;
+  --lc-header-height: 64px;
+
+  font-family: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lc-text);
+  background-color: var(--lc-bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+body {
+  background: var(--lc-bg);
+  color: var(--lc-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--lc-blue-600);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+pre {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace;
+}

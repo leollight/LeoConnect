@@ -1,0 +1,35 @@
+# Security Posture & Explicit Limitations Report
+
+## Implemented Security Controls
+1. **Password, TOTP MFA, Lockout & Rate Limiting:**
+   - Passwords hashed with PBKDF2-SHA256 (210,000 iterations, 128-bit random salt, constant-time verification).
+   - **Real TOTP MFA & Single-Use Recovery Codes (`TotpService`):** Accounts default to `MfaEnabled = false` until a user completes RFC 6238 TOTP enrolment (`POST /api/auth/mfa/enrol`) and verifies a live 6-digit code (`POST /api/auth/mfa/verify`), which issues 8 single-use backup recovery codes (`user_mfa_recovery_codes`) stored as per-code 128-bit salted HMAC-SHA256 digests (`v2$<salt>$<hmac>`) keyed with a server-side secret derived from `SessionSecret` (with constant-time verification and backwards-compatible read fallback for legacy domain-separated SHA-256 records). Active MFA cannot be overwritten by `/mfa/enrol` without disabling first, and `Login` enforces TOTP or recovery code when enabled.
+   - **Controlled `ADMIN_PASSCODE` Emergency Bootstrap:** Requires `>= 16` characters, is disabled after primary admin provisioning unless `ADMIN_EMERGENCY_LOGIN_ENABLED=true` (with optional `ADMIN_PASSCODE_EXPIRES_AT` & `ADMIN_EMERGENCY_EMAIL`), **never bypasses MFA**, and logs `EmergencyAdminPasscodeUsed` / `EmergencyPasscodeBlocked` audit events.
+   - **Lockout & Rate Limiting:** Fixed-window per-IP rate limiting (`AuthEndpoints` / `DeviceAuthEndpoints`) returns `429 Too Many Requests`. User accounts lock temporarily for 15 minutes after 5 consecutive failed sign-in/MFA attempts (unlockable by an Admin via `/api/users/{id}/unlock`), and devices lock temporarily after 10 failed auth attempts.
+   - **Multi-Instance Safe First-Run Setup:** `system_bootstrap` enforces single-claim administrator bootstrap at the PostgreSQL primary-key level (`PRIMARY_ADMIN`) inside a transaction.
+2. **Forwarded Headers & Reverse Proxy Trust:**
+   - `ForwardedHeadersOptions` trusts only loopback proxies by default and explicitly configured `ReverseProxy:KnownProxies` / `ReverseProxy:KnownNetworks` (`ForwardLimit = 1`), preventing arbitrary `X-Forwarded-For` / `X-Forwarded-Host` spoofing.
+3. **JWT & Refresh Token Security:**
+   - JWT access tokens (`HMAC-SHA256`) enforce strict issuer, audience, expiration, `ValidAlgorithms = [HS256]`, `jti` revocation lookup (`revoked_credentials`), user disabled state, device approval/revocation state, and active key fingerprint matching.
+   - Refresh tokens are 384-bit random opaque tokens stored only as SHA-256 hashes (`refresh_tokens`), rotated on every use, and protected by reuse detection that revokes the entire user token chain on replay.
+4. **Device Identity, Config & Private-Key Protection:**
+   - Each Host generates a unique ECDSA P-256 key pair locally; private keys are encrypted with Windows DPAPI (`DataProtectionScope.LocalMachine` + domain-separation entropy) and stored alongside `device-config.json` inside `%ProgramData%\RemoteDesktop\HostSecrets\` with inheritance disabled and NTFS ACLs restricted exclusively to `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators`.
+   - Challenge nonces are 256-bit cryptographically random values persisted as SHA-256 hashes in PostgreSQL (`device_challenges`) with 60-second expiry and atomic single-use consumption (`ExecuteUpdateAsync`).
+5. **Unattended Enrolment & Ownership Binding:**
+   - Single-use enrolment tokens and device-specific unattended packages are short-lived, revocable, stored only as SHA-256 hashes, and consumed atomically.
+   - Never embeds administrator passwords, permanent tokens, or shared master secrets in client installers.
+   - Device ownership (`OwnerUserId`) and unattended policy (`AutoApprove`, `EnableUnattendedAccess`) come strictly from the server-side admin-created package/token record.
+6. **Windows Host Service <-> Desktop Agent IPC & Lifecycle:**
+   - Single-instance Mutexes (`Global\RemoteDesktop.Host.Service.SingleInstance` and `Local\RemoteDesktop.Host.Agent.SingleInstance`) plus per-session process checks in `HostWorker` prevent duplicate service workers or duplicate interactive agents in a session.
+   - Named Pipe `RemoteDesktop.Host.AgentIpc` applies explicit `PipeSecurity` (`SYSTEM`, `Administrators`, `Interactive` allowed; `Network` and `Anonymous` explicitly denied), verifies PID/SessionId/`QueryFullProcessImageName`, enforces mutual `ServiceChallenge` + per-envelope HMAC-SHA256 + monotonic sequence replay checks, 10s handshake / 45s idle / 5s write timeouts, and bounded frame limits (`MaxFrameBytes = 262,144`, `MaxPreviewJpegBytes = 120,000`).
+   - SCM failure recovery (`reset= 86400 actions= restart/5000/restart/15000/restart/30000`, `failureflag 1`) paired with fail-fast worker supervision and failed-upgrade rollback in `HostInstallationEngine` ensures reliable recovery without leaking secrets or rotating device identity.
+7. **No Security Evasion & Controlled `asInvoker` Elevation:**
+   - Installer uses an `asInvoker` manifest, parses CLI arguments and pre-flight prerequisites before requesting standard Windows UAC `runas` elevation only when required, enforces `--elevated-attempt` loop protection, redacts `--token`/`--service-password` from installer logs, configures least-privilege SCM DACLs (`ServiceSecurityHelper`) delegating only Start/Stop/Query to the authorized management SID while keeping `CHANGE_CONFIG`/`DELETE`/`WRITE_DAC`/`WRITE_OWNER` strictly restricted to `SYSTEM` and `Administrators`, registers visibly in Windows Services and Add/Remove Programs, and never attempts to bypass UAC, SmartScreen, or the Windows secure desktop (`Winlogon`).
+8. **PostgreSQL Credential Hygiene & Unavailability Handling:**
+   - Zero database passwords exist in source files (`DesignTimeDbContextFactory` reads `REMOTEDESKTOP_DB` / `ConnectionStrings__DefaultConnection` with a passwordless offline placeholder).
+   - Database connectivity failures (`HealthController` and global exception-handling middleware using `DatabaseDiagnosticsHelper`) return HTTP `503 Service Unavailable` cleanly while redacting `Password=`, `Pwd=`, and PostgreSQL URI credentials from logged diagnostics. See [PostgreSQL_Setup_And_Migrations.md](PostgreSQL_Setup_And_Migrations.md).
+
+## Explicit Limitations & Pending Stages
+- **Stage 2A Screen Capture vs Pending Media Stages:** Real Windows screen capture (`WindowsGraphicsCaptureProvider` and `DxgiDesktopDuplicationProvider` in `RemoteDesktop.Media`) and Stage 2A session-scoped frame preview relay are implemented in code, while hardware/software video encoding (H.264/HEVC), WASAPI audio capture, Win32 `SendInput` input injection, and native WebRTC media transport over TURN remain pending for subsequent stages.
+- **TURN Relay Live Media Verification:** Relay-only policy enforcement (`IceTransportPolicy.RelayOnly`) is verified at unit and signalling integration levels. Live WebRTC media packet relay requires a running Coturn server and future WebRTC engine integration.
+- **Code Signing:** Production installers should be Authenticode-signed with a trusted certificate.

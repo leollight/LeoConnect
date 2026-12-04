@@ -1,0 +1,65 @@
+[Unit]
+Description=RemoteDesktop Stage 2G.1.5 Isolated Test Control Plane Backend (ASP.NET Core)
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+# Use Type=simple because RemoteDesktop.Backend does not call UseSystemd()/sd_notify.
+Type=simple
+
+# Dedicated test-only Linux account/group (NEVER reuses production 'remotedesktop' account).
+User=remotedesktop-stage2g15-test
+Group=remotedesktop-stage2g15-test
+
+WorkingDirectory=/opt/remotedesktop/stage2g15-test
+
+# Dedicated test environment file owned root:root 0600 (read by systemd as root before dropping privileges).
+EnvironmentFile=/etc/remotedesktop/stage2g15-test.env
+
+# Explicit loopback-only listener guarantee (never exposed publicly; proxied by Nginx over 127.0.0.1:55180).
+Environment=ASPNETCORE_URLS=http://127.0.0.1:55180
+Environment=HOME=/var/lib/remotedesktop-stage2g15-test
+Environment=DOTNET_CLI_HOME=/var/lib/remotedesktop-stage2g15-test
+Environment=DOTNET_EnableWriteXorExecute=1
+
+ExecStart=/usr/bin/dotnet /opt/remotedesktop/stage2g15-test/RemoteDesktop.Backend.dll
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStartSec=30
+TimeoutStopSec=20
+
+# Dedicated writable runtime/state directories ONLY.
+# /opt/remotedesktop/stage2g15-test and staged win-x64 installers under App_Data remain READ-ONLY to the running backend.
+StateDirectory=remotedesktop-stage2g15-test
+StateDirectoryMode=0750
+RuntimeDirectory=remotedesktop-stage2g15-test
+RuntimeDirectoryMode=0750
+
+# Systemd filesystem, kernel, network, and capability hardening
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0027
+
+# Note: MemoryDenyWriteExecute is intentionally omitted because .NET 10 RyuJIT on ARM64 requires executable JIT pages.
+
+[Install]
+WantedBy=multi-user.target

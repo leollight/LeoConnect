@@ -1,0 +1,43 @@
+{
+  "Environment": "Production",
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=127.0.0.1;Port=5432;Database=remotedesktop_prod;Username=remotedesktop_app;Password=GENERATED_DURING_VPS_PROVISIONING"
+  },
+  "Relay": {
+    "Host": "turn.your-domain.example",
+    "Port": 3478,
+    "TlsPort": 5349,
+    "Transport": "udp",
+    "EnableTcpFallback": true,
+    "EnableTlsFallback": true,
+    "Realm": "turn.your-domain.example",
+    "RelayOnly": false,
+    "StunUrls": [
+      "stun:turn.your-domain.example:3478"
+    ],
+    "SharedSecret": "GENERATED_DURING_TURN_INSTALL_SERVER_ONLY"
+  },
+  "ReverseProxy": {
+    "ForwardLimit": 1,
+    "KnownProxies": [
+      "127.0.0.1",
+      "::1"
+    ],
+    "KnownNetworks": []
+  },
+  "Security": {
+    "SessionSecret": "SUPPLY_VIA_SESSION_SECRET_ENV_VAR_OR_PROTECTED_KEY_FILE_MIN_32_CHARS",
+    "SessionSigningKeyPath": "/etc/remotedesktop/session-signing.key",
+    "RequireDeviceApproval": true,
+    "RequireMfaForSensitiveOperations": true,
+    "AuthRateLimitPermitCount": 20,
+    "DeviceAuthRateLimitPermitCount": 60,
+    "AuthRateLimitWindowSeconds": 60
+  },
+  "HostBuilder": {
+    "SelfContained": true,
+    "RequireSigning": false,
+    "SigningCommand": "",
+    "TimestampUrl": "http://timestamp.acs.microsoft.com"
+  }
+}
